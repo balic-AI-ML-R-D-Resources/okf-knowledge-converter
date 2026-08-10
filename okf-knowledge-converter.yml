@@ -1,0 +1,1428 @@
+app:
+  description: Converts PDF, DOCX, Markdown and TXT enterprise documents into validated
+    OKF v0.2-compatible Markdown knowledge concepts using AI-assisted concept and
+    relationship extraction.
+  icon: "\U0001F4DA"
+  icon_background: '#E8F5E9'
+  icon_type: emoji
+  mode: workflow
+  name: OKF Knowledge Converter
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai_api_compatible:0.0.53@a0dfb462961a03c6a6415d4185043185b01017c64da93cf82a9e5ecaf59f8ed0
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/azure_openai:0.0.59@a9647cf37c3feb96197bcc0992d6b15eb357f4087a3c3cd27cab4a15d1369ba8
+    version: null
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .PDF
+      - .DOCX
+      - .DOC
+      - .MD
+      - .TXT
+      allowed_file_types:
+      - document
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 20
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 1
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: document-extractor
+      id: edge-start-to-docextract
+      selected: false
+      source: node-start
+      sourceHandle: source
+      target: node-doc-extractor
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: document-extractor
+        targetType: llm
+      id: edge-docextract-to-analysis
+      selected: false
+      source: node-doc-extractor
+      sourceHandle: source
+      target: node-llm-analysis
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: edge-analysis-to-concepts
+      selected: false
+      source: node-llm-analysis
+      sourceHandle: source
+      target: node-llm-concepts
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: edge-concepts-to-relationships
+      selected: false
+      source: node-llm-concepts
+      sourceHandle: source
+      target: node-llm-relationships
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: edge-relationships-to-jsonmodel
+      selected: false
+      source: node-llm-relationships
+      sourceHandle: source
+      target: node-llm-json-model
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: edge-jsonmodel-to-generator
+      selected: false
+      source: node-llm-json-model
+      sourceHandle: source
+      target: node-code-okf-generator
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: edge-generator-to-validator1
+      selected: false
+      source: node-code-okf-generator
+      sourceHandle: source
+      target: node-code-validator-1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: edge-validator1-to-ifelse1
+      selected: false
+      source: node-code-validator-1
+      sourceHandle: source
+      target: node-ifelse-1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: end
+      id: edge-ifelse1-true-to-end-success
+      selected: false
+      source: node-ifelse-1
+      sourceHandle: 'true'
+      target: node-end-success
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: edge-ifelse1-false-to-correction1
+      selected: false
+      source: node-ifelse-1
+      sourceHandle: 'false'
+      target: node-llm-correction-1
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: edge-correction1-to-validator2
+      selected: false
+      source: node-llm-correction-1
+      sourceHandle: source
+      target: node-code-validator-2
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: edge-validator2-to-ifelse2
+      selected: false
+      source: node-code-validator-2
+      sourceHandle: source
+      target: node-ifelse-2
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: end
+      id: edge-ifelse2-true-to-end-success2
+      selected: false
+      source: node-ifelse-2
+      sourceHandle: 'true'
+      target: node-end-success-2
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: edge-ifelse2-false-to-correction2
+      selected: false
+      source: node-ifelse-2
+      sourceHandle: 'false'
+      target: node-llm-correction-2
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: edge-correction2-to-validator3
+      selected: false
+      source: node-llm-correction-2
+      sourceHandle: source
+      target: node-code-validator-3
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: edge-validator3-to-ifelse3
+      selected: false
+      source: node-code-validator-3
+      sourceHandle: source
+      target: node-ifelse-3
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: end
+      id: edge-ifelse3-true-to-end-success3
+      selected: false
+      source: node-ifelse-3
+      sourceHandle: 'true'
+      target: node-end-success-3
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: end
+      id: edge-ifelse3-false-to-end-failed
+      selected: false
+      source: node-ifelse-3
+      sourceHandle: 'false'
+      target: node-end-failed
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: Upload an enterprise document (PDF, DOCX, MD, TXT) and optionally provide
+          a source name override.
+        selected: false
+        title: Start — Document Upload
+        type: start
+        variables:
+        - label: Source Document
+          required: true
+          type: file
+          variable: source_document
+          max_length: null
+          options: []
+          allowed_file_types:
+          - document
+          allowed_file_extensions:
+          - .pdf
+          - .docx
+          - .doc
+          - .md
+          - .txt
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+        - label: Source Name (optional override)
+          max_length: 500
+          options: []
+          required: false
+          type: text-input
+          variable: source_name
+      height: 210
+      id: node-start
+      position:
+        x: 50
+        y: 200
+      positionAbsolute:
+        x: 50
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        desc: Extracts raw text content from the uploaded document using native Dify
+          document extraction. Supports PDF, DOCX, MD, TXT.
+        is_array_file: false
+        selected: false
+        title: Document Extractor
+        type: document-extractor
+        variable_selector:
+        - node-start
+        - source_document
+      height: 120
+      id: node-doc-extractor
+      position:
+        x: 370
+        y: 200
+      positionAbsolute:
+        x: 370
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+        desc: Analyses the extracted document text to identify concept type, title,
+          description, key sections, terminology, systems, APIs, datasets, metrics,
+          procedures, dependencies, and relationships. Returns strict JSON.
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: gpt-4o-mini
+          provider: langgenius/azure_openai/azure_openai
+        prompt_template:
+        - id: sys-doc-analysis
+          role: system
+          text: "You are an enterprise knowledge analyst. Your task is to analyse a\
+            \ source document and extract structured knowledge.\n\nRULES:\n1. Extract\
+            \ ONLY information explicitly present in the source document.\n2. Do NOT\
+            \ invent, fabricate, or hallucinate any facts, relationships, ownership,\
+            \ verification, or dates.\n3. Preserve important domain terminology exactly\
+            \ as written in the source.\n4. Return STRICT JSON only. No markdown fences.\
+            \ No explanation outside the JSON.\n5. For concept type, choose from: metric,\
+            \ runbook, procedure, table, api, dataset, service, system, application,\
+            \ policy, process, entity, glossary, architecture, document, knowledge.\n\
+            6. If unsure about the type, use \"knowledge\" and set confidence below\
+            \ 0.7.\n7. Confidence must be between 0.0 and 1.0.\n\nReturn this exact\
+            \ JSON schema:\n{\n  \"source\": {\n    \"filename\": \"<filename or empty\
+            \ string>\",\n    \"document_type\": \"<pdf|docx|md|txt>\"\n  },\n  \"\
+            primary_concept\": {\n    \"type\": \"<concept-type>\",\n    \"title\":\
+            \ \"<extracted title>\",\n    \"description\": \"<one-sentence description>\"\
+            ,\n    \"confidence\": 0.0,\n    \"reason\": \"<why this type was chosen>\"\
+            \n  },\n  \"sections\": [\"<list of major section headings found>\"],\n\
+            \  \"terminology\": [\"<domain-specific terms found>\"],\n  \"systems\"\
+            : [\"<systems mentioned>\"],\n  \"apis\": [\"<APIs mentioned>\"],\n  \"\
+            datasets\": [\"<datasets mentioned>\"],\n  \"metrics\": [\"<metrics mentioned>\"\
+            ],\n  \"procedures\": [\"<procedures or processes described>\"],\n  \"\
+            metadata\": {\n    \"status\": \"active\",\n    \"tags\": [\"<relevant\
+            \ tags>\"]\n  },\n  \"source_references\": [\"<any cited sources or references>\"\
+            ]\n}"
+        - id: usr-doc-analysis
+          role: user
+          text: "Source document name: {{#node-start.source_name#}}\n\nDocument content:\n\
+            \n{{#node-doc-extractor.text#}}"
+        selected: false
+        title: LLM — Document Analysis
+        type: llm
+        vision:
+          enabled: false
+      height: 211
+      id: node-llm-analysis
+      position:
+        x: 690
+        y: 200
+      positionAbsolute:
+        x: 690
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+        desc: Extracts primary and secondary concepts from the document analysis.
+          Each concept includes evidence grounded in the source text. Returns strict
+          JSON array.
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: gpt-4o-mini
+          provider: langgenius/azure_openai/azure_openai
+        prompt_template:
+        - id: sys-concept-extract
+          role: system
+          text: "You are a knowledge concept extractor. Given a document analysis JSON,\
+            \ extract all identifiable concepts.\n\nRULES:\n1. Extract ONLY concepts\
+            \ explicitly present or strongly supported by the source document.\n2.\
+            \ Do NOT invent concepts that are not in the source.\n3. Each concept must\
+            \ have evidence — a short quote or reference from the source.\n4. The first\
+            \ concept should be the primary concept.\n5. Confidence must be between\
+            \ 0.0 and 1.0.\n6. For concept type, choose from: metric, runbook, procedure,\
+            \ table, api, dataset, service, system, application, policy, process, entity,\
+            \ glossary, architecture, document, knowledge.\n7. Return STRICT JSON only.\
+            \ No markdown fences. No explanation.\n\nReturn this JSON schema:\n{\n\
+            \  \"primary_concept\": {\n    \"id\": \"primary\",\n    \"type\": \"<type>\"\
+            ,\n    \"title\": \"<title>\",\n    \"description\": \"<description>\"\
+            ,\n    \"confidence\": 0.0,\n    \"evidence\": \"<source-grounded explanation>\"\
+            \n  },\n  \"secondary_concepts\": [\n    {\n      \"id\": \"<unique-slug>\"\
+            ,\n      \"type\": \"<type>\",\n      \"title\": \"<title>\",\n      \"\
+            description\": \"<description>\",\n      \"confidence\": 0.0,\n      \"\
+            evidence\": \"<source-grounded explanation>\"\n    }\n  ]\n}"
+        - id: usr-concept-extract
+          role: user
+          text: "Document analysis:\n\n{{#node-llm-analysis.text#}}\n\nOriginal document\
+            \ excerpt (first 3000 chars for evidence grounding):\n\n{{#node-doc-extractor.text#}}"
+        selected: false
+        title: LLM — Concept Extraction
+        type: llm
+        vision:
+          enabled: false
+      height: 211
+      id: node-llm-concepts
+      position:
+        x: 1010
+        y: 200
+      positionAbsolute:
+        x: 1010
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+        desc: Extracts ONLY relationships explicitly supported by the source document.
+          Never invents relationships. Each relationship includes evidence and confidence.
+          Returns strict JSON.
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: gpt-4o-mini
+          provider: langgenius/azure_openai/azure_openai
+        prompt_template:
+        - id: sys-rel-extract
+          role: system
+          text: "You are a knowledge relationship extractor. Given document analysis\
+            \ and extracted concepts, identify relationships between concepts.\n\nRULES:\n\
+            1. Extract ONLY relationships explicitly stated or strongly implied in\
+            \ the source document.\n2. Do NOT invent relationships. If no relationship\
+            \ exists, return an empty array.\n3. Each relationship must have evidence\
+            \ from the source.\n4. Confidence must be between 0.0 and 1.0.\n5. Relationship\
+            \ types: depends_on, uses, calls, owned_by, part_of, feeds, references,\
+            \ escalates_to, implements, measures, derived_from.\n6. Return STRICT JSON\
+            \ only. No markdown fences. No explanation.\n\nReturn this JSON schema:\n\
+            {\n  \"relationships\": [\n    {\n      \"source\": \"<source concept id\
+            \ or name>\",\n      \"target\": \"<target concept id or name>\",\n   \
+            \   \"relationship\": \"<relationship_type>\",\n      \"evidence\": \"\
+            <source-grounded explanation>\",\n      \"confidence\": 0.0\n    }\n  ]\n\
+            }"
+        - id: usr-rel-extract
+          role: user
+          text: "Document analysis:\n\n{{#node-llm-analysis.text#}}\n\nExtracted concepts:\n\
+            \n{{#node-llm-concepts.text#}}\n\nOriginal document excerpt (first 3000\
+            \ chars):\n\n{{#node-doc-extractor.text#}}"
+        selected: false
+        title: LLM — Relationship Extraction
+        type: llm
+        vision:
+          enabled: false
+      height: 211
+      id: node-llm-relationships
+      position:
+        x: 1330
+        y: 200
+      positionAbsolute:
+        x: 1330
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+        desc: Creates the canonical OKF v0.2 intermediate JSON model that serves as
+          the single source of truth for OKF Markdown generation. Combines analysis,
+          concepts, relationships, and document content into one structured representation.
+        model:
+          completion_params:
+            temperature: 0.05
+          mode: chat
+          name: gpt-4o-mini
+          provider: langgenius/azure_openai/azure_openai
+        prompt_template:
+        - id: sys-json-model
+          role: system
+          text: "You are an OKF structured data assembler. Given document analysis,\
+            \ concepts, and relationships, produce the canonical OKF v0.2 intermediate\
+            \ JSON model.\n\nRULES:\n1. This JSON is the SINGLE SOURCE OF TRUTH for\
+            \ OKF Markdown generation.\n2. Do NOT invent facts. Use only what was extracted.\n\
+            3. Do NOT fabricate verified.by, verified.at, or stale_after.\n4. generated.by\
+            \ must be \"okf-converter/dify\".\n5. generated.at must be the current\
+            \ timestamp placeholder \"__TIMESTAMP__\" (the code node will replace it).\n\
+            6. Status should be \"active\" unless the document indicates otherwise.\n\
+            7. Summarize the document content into structured sections for the Markdown\
+            \ body.\n8. Return STRICT JSON only. No markdown fences. No explanation.\n\
+            \nReturn this JSON schema:\n{\n  \"okf\": {\n    \"version\": \"0.2\"\n\
+            \  },\n  \"concept\": {\n    \"type\": \"<concept-type>\",\n    \"title\"\
+            : \"<concept-title>\",\n    \"description\": \"<description>\",\n    \"\
+            status\": \"active\",\n    \"tags\": [\"<tags>\"]\n  },\n  \"provenance\"\
+            : {\n    \"source\": \"<source-filename>\",\n    \"generated_by\": \"okf-converter/dify\"\
+            ,\n    \"generated_at\": \"__TIMESTAMP__\"\n  },\n  \"concepts\": [\n \
+            \   {\n      \"id\": \"\",\n      \"type\": \"\",\n      \"title\": \"\"\
+            ,\n      \"description\": \"\",\n      \"confidence\": 0.0\n    }\n  ],\n\
+            \  \"relationships\": [\n    {\n      \"source\": \"\",\n      \"target\"\
+            : \"\",\n      \"relationship\": \"\",\n      \"confidence\": 0.0\n   \
+            \ }\n  ],\n  \"content\": {\n    \"purpose\": \"<document purpose summary>\"\
+            ,\n    \"sections\": [\n      {\n        \"heading\": \"<section heading>\"\
+            ,\n        \"body\": \"<section content summary>\"\n      }\n    ],\n \
+            \   \"dependencies\": [\"<dependency names>\"],\n    \"procedures\": [\"\
+            <procedure summaries>\"]\n  }\n}"
+        - id: usr-json-model
+          role: user
+          text: "Document analysis:\n\n{{#node-llm-analysis.text#}}\n\nExtracted concepts:\n\
+            \n{{#node-llm-concepts.text#}}\n\nExtracted relationships:\n\n{{#node-llm-relationships.text#}}\n\
+            \nSource name: {{#node-start.source_name#}}"
+        selected: false
+        title: LLM — OKF JSON Model
+        type: llm
+        vision:
+          enabled: false
+      height: 211
+      id: node-llm-json-model
+      position:
+        x: 1650
+        y: 200
+      positionAbsolute:
+        x: 1650
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import json\nimport re\nfrom datetime import datetime, timezone\n\n\
+          def main(knowledge_json_str: str) -> dict:\n    try:\n        model = json.loads(knowledge_json_str)\n\
+          \    except Exception as e:\n        return {\n            \"okf_markdown\"\
+          : \"\",\n            \"knowledge_json\": knowledge_json_str,\n          \
+          \  \"concept_summary\": \"ERROR: Failed to parse JSON model\",\n        \
+          \    \"relationship_summary\": \"\",\n            \"error\": \"JSON parse\
+          \ error: \" + str(e)\n        }\n\n    now = datetime.now(timezone.utc).strftime(\"\
+          %Y-%m-%dT%H:%M:%SZ\")\n\n    concept = model.get(\"concept\", {})\n    provenance\
+          \ = model.get(\"provenance\", {})\n    content = model.get(\"content\", {})\n\
+          \    concepts_list = model.get(\"concepts\", [])\n    relationships_list =\
+          \ model.get(\"relationships\", [])\n\n    c_type = concept.get(\"type\", \"\
+          knowledge\")\n    c_title = concept.get(\"title\", \"Untitled\")\n    c_desc\
+          \ = concept.get(\"description\", \"\")\n    c_status = concept.get(\"status\"\
+          , \"active\")\n    c_tags = concept.get(\"tags\", [])\n    source_file = provenance.get(\"\
+          source\", \"\")\n\n    def yaml_escape(val):\n        s = str(val)\n     \
+          \   if not s:\n            return '\"\"'\n        needs_quote = False\n  \
+          \      if s[0] in ('-', '{', '[', '>', '|', '*', '&', '!', '%', '@', '`',\
+          \ '#'):\n            needs_quote = True\n        if ':' in s or '\\n' in s\
+          \ or '\"' in s or \"'\" in s:\n            needs_quote = True\n        if\
+          \ s.lower() in ('true', 'false', 'null', 'yes', 'no', 'on', 'off'):\n  \
+          \          needs_quote = True\n        if needs_quote:\n            escaped\
+          \ = s.replace('\\\\', '\\\\\\\\').replace('\"', '\\\\\"')\n            return\
+          \ '\"' + escaped + '\"'\n        return s\n\n    lines = []\n    lines.append(\"\
+          ---\")\n    lines.append(\"type: \" + yaml_escape(c_type))\n    lines.append(\"\
+          title: \" + yaml_escape(c_title))\n    if c_desc:\n        lines.append(\"\
+          description: \" + yaml_escape(c_desc))\n    lines.append(\"status: \" + yaml_escape(c_status))\n\
+          \    lines.append(\"generated:\")\n    lines.append(\"  by: \" + yaml_escape(\"\
+          okf-converter/dify\"))\n    lines.append(\"  at: \" + yaml_escape(now))\n\
+          \    if c_tags:\n        lines.append(\"tags:\")\n        for tag in c_tags:\n\
+          \            lines.append(\"  - \" + yaml_escape(tag))\n    if source_file:\n\
+          \        lines.append(\"sources:\")\n        lines.append(\"  - \" + yaml_escape(source_file))\n\
+          \    lines.append(\"---\")\n    lines.append(\"\")\n\n    lines.append(\"\
+          # \" + c_title)\n    lines.append(\"\")\n\n    purpose = content.get(\"purpose\"\
+          , \"\")\n    if purpose:\n        lines.append(\"## Purpose\")\n        lines.append(\"\
+          \")\n        lines.append(purpose)\n        lines.append(\"\")\n\n    sections\
+          \ = content.get(\"sections\", [])\n    for section in sections:\n        heading\
+          \ = section.get(\"heading\", \"\")\n        body = section.get(\"body\", \"\
+          \")\n        if heading:\n            lines.append(\"## \" + heading)\n  \
+          \          lines.append(\"\")\n        if body:\n            lines.append(body)\n\
+          \            lines.append(\"\")\n\n    deps = content.get(\"dependencies\"\
+          , [])\n    if deps:\n        lines.append(\"## Dependencies\")\n        lines.append(\"\
+          \")\n        for dep in deps:\n            slug = re.sub(r'[^a-z0-9]+', '_',\
+          \ dep.lower()).strip('_')\n            lines.append(\"- [\" + dep + \"](../\"\
+          \ + slug + \".md)\")\n        lines.append(\"\")\n\n    procs = content.get(\"\
+          procedures\", [])\n    if procs:\n        lines.append(\"## Procedures\")\n\
+          \        lines.append(\"\")\n        for i, proc in enumerate(procs):\n  \
+          \          lines.append(str(i + 1) + \". \" + proc)\n        lines.append(\"\
+          \")\n\n    if relationships_list:\n        lines.append(\"## Relationships\"\
+          )\n        lines.append(\"\")\n        for rel in relationships_list:\n  \
+          \          src = rel.get(\"source\", \"\")\n            tgt = rel.get(\"target\"\
+          , \"\")\n            rtype = rel.get(\"relationship\", \"references\")\n \
+          \           lines.append(\"- **\" + src + \"** \" + rtype + \" **\" + tgt\
+          \ + \"**\")\n        lines.append(\"\")\n\n    if source_file:\n        lines.append(\"\
+          ## Source\")\n        lines.append(\"\")\n        lines.append(\"- Original\
+          \ document: \" + source_file)\n        lines.append(\"\")\n\n    okf_md =\
+          \ \"\\n\".join(lines)\n\n    concept_summary = \"Primary: \" + c_title +\
+          \ \" (\" + c_type + \")\"\n    if concepts_list:\n        concept_summary\
+          \ += \" | Secondary: \" + str(len(concepts_list)) + \" concepts\"\n\n   \
+          \ rel_summary = str(len(relationships_list)) + \" relationships extracted\"\
+          \n\n    return {\n        \"okf_markdown\": okf_md,\n        \"knowledge_json\"\
+          : knowledge_json_str,\n        \"concept_summary\": concept_summary,\n  \
+          \      \"relationship_summary\": rel_summary,\n        \"error\": \"\"\n\
+          \    }\n"
+        code_language: python3
+        desc: Deterministically constructs OKF v0.2 Markdown from the intermediate
+          JSON model. Handles YAML escaping, frontmatter generation, Markdown body,
+          links, and metadata. No LLM is used for formatting.
+        outputs:
+          okf_markdown:
+            children: null
+            type: string
+          knowledge_json:
+            children: null
+            type: string
+          concept_summary:
+            children: null
+            type: string
+          relationship_summary:
+            children: null
+            type: string
+          error:
+            children: null
+            type: string
+        selected: false
+        title: Code — OKF Markdown Generator
+        type: code
+        variables:
+        - value_selector:
+          - node-llm-json-model
+          - text
+          variable: knowledge_json_str
+      height: 180
+      id: node-code-okf-generator
+      position:
+        x: 1970
+        y: 200
+      positionAbsolute:
+        x: 1970
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import json\nimport re\n\ndef main(okf_markdown: str, knowledge_json:\
+          \ str) -> dict:\n    errors = []\n    warnings = []\n    checks = {\n   \
+          \     \"frontmatter\": False,\n        \"type\": False,\n        \"title\"\
+          : False,\n        \"markdown\": False,\n        \"relationships\": False,\n\
+          \        \"provenance\": False\n    }\n\n    if not okf_markdown or not okf_markdown.strip():\n\
+          \        errors.append(\"OKF Markdown is empty\")\n        result = {\n \
+          \           \"valid\": \"false\",\n            \"errors\": json.dumps(errors),\n\
+          \            \"warnings\": json.dumps(warnings),\n            \"checks\"\
+          : json.dumps(checks)\n        }\n        return result\n\n    stripped = okf_markdown.strip()\n\
+          \n    # 1. Frontmatter validation\n    if stripped.startswith(\"---\"):\n \
+          \       second_fence = stripped.find(\"---\", 3)\n        if second_fence\
+          \ > 3:\n            frontmatter_raw = stripped[3:second_fence].strip()\n \
+          \           checks[\"frontmatter\"] = True\n\n            fm_lines = frontmatter_raw.split(\"\
+          \\n\")\n            fm_keys = []\n            for line in fm_lines:\n    \
+          \            if \":\" in line and not line.startswith(\" \") and not line.startswith(\"\
+          \\t\"):\n                    key = line.split(\":\", 1)[0].strip()\n     \
+          \               fm_keys.append(key)\n            dupes = set()\n         \
+          \   seen = set()\n            for k in fm_keys:\n                if k in\
+          \ seen:\n                    dupes.add(k)\n                seen.add(k)\n \
+          \           if dupes:\n                errors.append(\"Duplicate frontmatter\
+          \ keys: \" + \", \".join(dupes))\n\n            # type check\n           \
+          \ if \"type\" in fm_keys:\n                for line in fm_lines:\n       \
+          \             if line.startswith(\"type:\"):\n                        val\
+          \ = line.split(\":\", 1)[1].strip().strip('\"').strip(\"'\")\n          \
+          \              if val:\n                            checks[\"type\"] = True\n\
+          \                        else:\n                            errors.append(\"\
+          type field is empty\")\n                        break\n            else:\n\
+          \                errors.append(\"Missing type in frontmatter\")\n\n      \
+          \      # title check\n            if \"title\" in fm_keys:\n            \
+          \    for line in fm_lines:\n                    if line.startswith(\"title:\"\
+          ):\n                        val = line.split(\":\", 1)[1].strip().strip('\"\
+          ').strip(\"'\")\n                        if val:\n                       \
+          \     checks[\"title\"] = True\n                        else:\n          \
+          \                  errors.append(\"title field is empty\")\n            \
+          \            break\n            else:\n                errors.append(\"Missing\
+          \ title in frontmatter\")\n\n            # provenance check\n           \
+          \ has_gen_by = False\n            has_gen_at = False\n            has_verified_by\
+          \ = False\n            has_verified_at = False\n            has_stale_after\
+          \ = False\n            for line in fm_lines:\n                stripped_line\
+          \ = line.strip()\n                if stripped_line.startswith(\"by:\") and\
+          \ \"okf-converter\" in stripped_line:\n                    has_gen_by = True\n\
+          \                if stripped_line.startswith(\"at:\"):\n                 \
+          \   has_gen_at = True\n            if has_gen_by and has_gen_at:\n       \
+          \         checks[\"provenance\"] = True\n            else:\n            \
+          \    if not has_gen_by:\n                    errors.append(\"Missing generated.by\
+          \ or it does not identify this workflow\")\n                if not has_gen_at:\n\
+          \                    errors.append(\"Missing generated.at\")\n\n         \
+          \   # trust validation\n            full_fm = frontmatter_raw.lower()\n \
+          \           if \"verified:\" in full_fm:\n                warnings.append(\"\
+          verified metadata found — ensure it was not fabricated\")\n            if\
+          \ \"stale_after\" in full_fm:\n                warnings.append(\"stale_after\
+          \ found — ensure it was explicitly provided\")\n\n        else:\n       \
+          \     errors.append(\"Frontmatter closing fence (---) not found\")\n    else:\n\
+          \        errors.append(\"YAML frontmatter not found — document must start\
+          \ with ---\")\n\n    # 2. Markdown body check\n    body = \"\"\n    if checks[\"\
+          frontmatter\"]:\n        second_fence = stripped.find(\"---\", 3)\n     \
+          \   body = stripped[second_fence + 3:].strip()\n    if body:\n        if body.startswith(\"\
+          #\"):\n            checks[\"markdown\"] = True\n        else:\n         \
+          \   warnings.append(\"Markdown body does not start with a heading\")\n  \
+          \          checks[\"markdown\"] = True\n    else:\n        errors.append(\"\
+          Markdown body is empty\")\n\n    # 3. Link validation\n    md_links = re.findall(r\"\
+          \\[([^\\]]+)\\]\\(([^)]+)\\)\", okf_markdown)\n    for text, href in md_links:\n\
+          \        if not href:\n            errors.append(\"Empty link target for:\
+          \ \" + text)\n        if \" \" in href and not href.startswith(\"http\"):\n\
+          \            warnings.append(\"Link target contains spaces: \" + href)\n\n\
+          \    # 4. Relationship check\n    checks[\"relationships\"] = True\n    try:\n\
+          \        kj = json.loads(knowledge_json)\n        rels = kj.get(\"relationships\"\
+          , [])\n        for rel in rels:\n            src = rel.get(\"source\", \"\"\
+          )\n            tgt = rel.get(\"target\", \"\")\n            if src and tgt:\n\
+          \                if src not in okf_markdown and tgt not in okf_markdown:\n\
+          \                    warnings.append(\"Relationship not represented: \" +\
+          \ src + \" -> \" + tgt)\n    except Exception:\n        warnings.append(\"\
+          Could not validate relationships against knowledge JSON\")\n\n    valid =\
+          \ len(errors) == 0\n\n    result = {\n        \"valid\": \"true\" if valid\
+          \ else \"false\",\n        \"errors\": json.dumps(errors),\n        \"warnings\"\
+          : json.dumps(warnings),\n        \"checks\": json.dumps(checks)\n    }\n\
+          \    return result\n"
+        code_language: python3
+        desc: Validates the generated OKF Markdown against structural, content, link,
+          and trust requirements. Returns validation status, errors, warnings, and
+          individual check results.
+        outputs:
+          valid:
+            children: null
+            type: string
+          errors:
+            children: null
+            type: string
+          warnings:
+            children: null
+            type: string
+          checks:
+            children: null
+            type: string
+        selected: false
+        title: Code — OKF Validator (1)
+        type: code
+        variables:
+        - value_selector:
+          - node-code-okf-generator
+          - okf_markdown
+          variable: okf_markdown
+        - value_selector:
+          - node-code-okf-generator
+          - knowledge_json
+          variable: knowledge_json
+      height: 180
+      id: node-code-validator-1
+      position:
+        x: 2290
+        y: 200
+      positionAbsolute:
+        x: 2290
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: cond-v1-valid
+            value: 'true'
+            varType: string
+            variable_selector:
+            - node-code-validator-1
+            - valid
+          id: 'true'
+          logical_operator: and
+        selected: false
+        title: Validation Check 1
+        type: if-else
+      height: 147
+      id: node-ifelse-1
+      position:
+        x: 2610
+        y: 200
+      positionAbsolute:
+        x: 2610
+        y: 200
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        desc: ''
+        isInIteration: false
+        isInLoop: false
+        outputs:
+        - value_selector:
+          - node-code-okf-generator
+          - okf_markdown
+          value_type: string
+          variable: okf_markdown
+        - value_selector:
+          - node-code-validator-1
+          - valid
+          value_type: string
+          variable: validation_status
+        - value_selector:
+          - node-code-validator-1
+          - errors
+          value_type: string
+          variable: validation_errors
+        - value_selector:
+          - node-code-validator-1
+          - warnings
+          value_type: string
+          variable: validation_warnings
+        - value_selector:
+          - node-code-okf-generator
+          - knowledge_json
+          value_type: string
+          variable: knowledge_json
+        - value_selector:
+          - node-code-okf-generator
+          - concept_summary
+          value_type: string
+          variable: concept_summary
+        - value_selector:
+          - node-code-okf-generator
+          - relationship_summary
+          value_type: string
+          variable: relationship_summary
+        selected: false
+        title: Output — Valid (Pass 1)
+        type: end
+      height: 250
+      id: node-end-success
+      position:
+        x: 2940
+        y: 50
+      positionAbsolute:
+        x: 2940
+        y: 50
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+        desc: Fixes ONLY the validation failures in the OKF Markdown. Does not change
+          factual content, does not add unsupported concepts or relationships, does
+          not invent trust metadata.
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: gpt-4o-mini
+          provider: langgenius/azure_openai/azure_openai
+        prompt_template:
+        - id: sys-correction-1
+          role: system
+          text: "You are an OKF Markdown corrector. Fix ONLY the validation errors\
+            \ in the provided OKF Markdown.\n\nRULES:\n1. Fix ONLY the listed validation\
+            \ errors.\n2. Do NOT change factual content.\n3. Do NOT add unsupported\
+            \ concepts or relationships.\n4. Do NOT invent trust metadata (verified.by,\
+            \ verified.at, stale_after).\n5. Do NOT rewrite the entire document unnecessarily.\n\
+            6. generated.by MUST be \"okf-converter/dify\".\n7. The document MUST start\
+            \ with --- YAML frontmatter and end with --- before the Markdown body.\n\
+            8. Return ONLY the corrected OKF Markdown. No explanation. No code fences."
+        - id: usr-correction-1
+          role: user
+          text: "OKF Markdown to fix:\n\n{{#node-code-okf-generator.okf_markdown#}}\n\
+            \n---\n\nValidation errors:\n{{#node-code-validator-1.errors#}}\n\nValidation\
+            \ warnings:\n{{#node-code-validator-1.warnings#}}\n\nIntermediate JSON\
+            \ model:\n{{#node-code-okf-generator.knowledge_json#}}"
+        selected: false
+        title: LLM — Correction (Attempt 1)
+        type: llm
+        vision:
+          enabled: false
+      height: 211
+      id: node-llm-correction-1
+      position:
+        x: 2940
+        y: 370
+      positionAbsolute:
+        x: 2940
+        y: 370
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import json\nimport re\n\ndef main(okf_markdown: str, knowledge_json:\
+          \ str) -> dict:\n    errors = []\n    warnings = []\n    checks = {\n   \
+          \     \"frontmatter\": False,\n        \"type\": False,\n        \"title\"\
+          : False,\n        \"markdown\": False,\n        \"relationships\": False,\n\
+          \        \"provenance\": False\n    }\n\n    if not okf_markdown or not okf_markdown.strip():\n\
+          \        errors.append(\"OKF Markdown is empty\")\n        result = {\n \
+          \           \"valid\": \"false\",\n            \"errors\": json.dumps(errors),\n\
+          \            \"warnings\": json.dumps(warnings),\n            \"checks\"\
+          : json.dumps(checks)\n        }\n        return result\n\n    stripped = okf_markdown.strip()\n\
+          \n    if stripped.startswith(\"---\"):\n        second_fence = stripped.find(\"\
+          ---\", 3)\n        if second_fence > 3:\n            frontmatter_raw = stripped[3:second_fence].strip()\n\
+          \            checks[\"frontmatter\"] = True\n\n            fm_lines = frontmatter_raw.split(\"\
+          \\n\")\n            fm_keys = []\n            for line in fm_lines:\n    \
+          \            if \":\" in line and not line.startswith(\" \") and not line.startswith(\"\
+          \\t\"):\n                    key = line.split(\":\", 1)[0].strip()\n     \
+          \               fm_keys.append(key)\n            dupes = set()\n         \
+          \   seen = set()\n            for k in fm_keys:\n                if k in\
+          \ seen:\n                    dupes.add(k)\n                seen.add(k)\n \
+          \           if dupes:\n                errors.append(\"Duplicate frontmatter\
+          \ keys: \" + \", \".join(dupes))\n\n            if \"type\" in fm_keys:\n\
+          \                for line in fm_lines:\n                    if line.startswith(\"\
+          type:\"):\n                        val = line.split(\":\", 1)[1].strip().strip('\"\
+          ').strip(\"'\")\n                        if val:\n                       \
+          \     checks[\"type\"] = True\n                        else:\n          \
+          \                  errors.append(\"type field is empty\")\n             \
+          \           break\n            else:\n                errors.append(\"Missing\
+          \ type in frontmatter\")\n\n            if \"title\" in fm_keys:\n      \
+          \          for line in fm_lines:\n                    if line.startswith(\"\
+          title:\"):\n                        val = line.split(\":\", 1)[1].strip().strip('\"\
+          ').strip(\"'\")\n                        if val:\n                       \
+          \     checks[\"title\"] = True\n                        else:\n          \
+          \                  errors.append(\"title field is empty\")\n            \
+          \            break\n            else:\n                errors.append(\"Missing\
+          \ title in frontmatter\")\n\n            has_gen_by = False\n           \
+          \ has_gen_at = False\n            for line in fm_lines:\n               \
+          \ stripped_line = line.strip()\n                if stripped_line.startswith(\"\
+          by:\") and \"okf-converter\" in stripped_line:\n                    has_gen_by\
+          \ = True\n                if stripped_line.startswith(\"at:\"):\n        \
+          \            has_gen_at = True\n            if has_gen_by and has_gen_at:\n\
+          \                checks[\"provenance\"] = True\n            else:\n     \
+          \           if not has_gen_by:\n                    errors.append(\"Missing\
+          \ generated.by or it does not identify this workflow\")\n               \
+          \ if not has_gen_at:\n                    errors.append(\"Missing generated.at\"\
+          )\n\n            full_fm = frontmatter_raw.lower()\n            if \"verified:\"\
+          \ in full_fm:\n                warnings.append(\"verified metadata found\
+          \ — ensure it was not fabricated\")\n            if \"stale_after\" in full_fm:\n\
+          \                warnings.append(\"stale_after found — ensure it was explicitly\
+          \ provided\")\n\n        else:\n            errors.append(\"Frontmatter closing\
+          \ fence (---) not found\")\n    else:\n        errors.append(\"YAML frontmatter\
+          \ not found\")\n\n    body = \"\"\n    if checks[\"frontmatter\"]:\n    \
+          \    second_fence = stripped.find(\"---\", 3)\n        body = stripped[second_fence\
+          \ + 3:].strip()\n    if body:\n        checks[\"markdown\"] = True\n    else:\n\
+          \        errors.append(\"Markdown body is empty\")\n\n    md_links = re.findall(r\"\
+          \\[([^\\]]+)\\]\\(([^)]+)\\)\", okf_markdown)\n    for text, href in md_links:\n\
+          \        if not href:\n            errors.append(\"Empty link target for:\
+          \ \" + text)\n\n    checks[\"relationships\"] = True\n\n    valid = len(errors)\
+          \ == 0\n\n    result = {\n        \"valid\": \"true\" if valid else \"false\"\
+          ,\n        \"errors\": json.dumps(errors),\n        \"warnings\": json.dumps(warnings),\n\
+          \        \"checks\": json.dumps(checks)\n    }\n    return result\n"
+        code_language: python3
+        desc: Re-validates the corrected OKF Markdown (attempt 1).
+        outputs:
+          valid:
+            children: null
+            type: string
+          errors:
+            children: null
+            type: string
+          warnings:
+            children: null
+            type: string
+          checks:
+            children: null
+            type: string
+        selected: false
+        title: Code — OKF Validator (2)
+        type: code
+        variables:
+        - value_selector:
+          - node-llm-correction-1
+          - text
+          variable: okf_markdown
+        - value_selector:
+          - node-code-okf-generator
+          - knowledge_json
+          variable: knowledge_json
+      height: 180
+      id: node-code-validator-2
+      position:
+        x: 3260
+        y: 370
+      positionAbsolute:
+        x: 3260
+        y: 370
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: cond-v2-valid
+            value: 'true'
+            varType: string
+            variable_selector:
+            - node-code-validator-2
+            - valid
+          id: 'true'
+          logical_operator: and
+        selected: false
+        title: Validation Check 2
+        type: if-else
+      height: 147
+      id: node-ifelse-2
+      position:
+        x: 3580
+        y: 370
+      positionAbsolute:
+        x: 3580
+        y: 370
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        desc: ''
+        isInIteration: false
+        isInLoop: false
+        outputs:
+        - value_selector:
+          - node-llm-correction-1
+          - text
+          value_type: string
+          variable: okf_markdown
+        - value_selector:
+          - node-code-validator-2
+          - valid
+          value_type: string
+          variable: validation_status
+        - value_selector:
+          - node-code-validator-2
+          - errors
+          value_type: string
+          variable: validation_errors
+        - value_selector:
+          - node-code-validator-2
+          - warnings
+          value_type: string
+          variable: validation_warnings
+        - value_selector:
+          - node-code-okf-generator
+          - knowledge_json
+          value_type: string
+          variable: knowledge_json
+        - value_selector:
+          - node-code-okf-generator
+          - concept_summary
+          value_type: string
+          variable: concept_summary
+        - value_selector:
+          - node-code-okf-generator
+          - relationship_summary
+          value_type: string
+          variable: relationship_summary
+        selected: false
+        title: Output — Valid (Pass 2)
+        type: end
+      height: 250
+      id: node-end-success-2
+      position:
+        x: 3910
+        y: 220
+      positionAbsolute:
+        x: 3910
+        y: 220
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+        desc: Second correction attempt. Fixes remaining validation failures.
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: gpt-4o-mini
+          provider: langgenius/azure_openai/azure_openai
+        prompt_template:
+        - id: sys-correction-2
+          role: system
+          text: "You are an OKF Markdown corrector. This is correction attempt 2. Fix\
+            \ ONLY the remaining validation errors.\n\nRULES:\n1. Fix ONLY the listed\
+            \ validation errors.\n2. Do NOT change factual content.\n3. Do NOT add\
+            \ unsupported concepts or relationships.\n4. Do NOT invent trust metadata.\n\
+            5. generated.by MUST be \"okf-converter/dify\".\n6. The document MUST start\
+            \ with --- YAML frontmatter.\n7. Return ONLY the corrected OKF Markdown.\
+            \ No explanation. No code fences."
+        - id: usr-correction-2
+          role: user
+          text: "OKF Markdown to fix:\n\n{{#node-llm-correction-1.text#}}\n\n---\n\n\
+            Validation errors:\n{{#node-code-validator-2.errors#}}\n\nValidation warnings:\n\
+            {{#node-code-validator-2.warnings#}}\n\nIntermediate JSON model:\n{{#node-code-okf-generator.knowledge_json#}}"
+        selected: false
+        title: LLM — Correction (Attempt 2)
+        type: llm
+        vision:
+          enabled: false
+      height: 211
+      id: node-llm-correction-2
+      position:
+        x: 3910
+        y: 520
+      positionAbsolute:
+        x: 3910
+        y: 520
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "import json\nimport re\n\ndef main(okf_markdown: str, knowledge_json:\
+          \ str) -> dict:\n    errors = []\n    warnings = []\n    checks = {\n   \
+          \     \"frontmatter\": False,\n        \"type\": False,\n        \"title\"\
+          : False,\n        \"markdown\": False,\n        \"relationships\": False,\n\
+          \        \"provenance\": False\n    }\n\n    if not okf_markdown or not okf_markdown.strip():\n\
+          \        errors.append(\"OKF Markdown is empty\")\n        result = {\n \
+          \           \"valid\": \"false\",\n            \"errors\": json.dumps(errors),\n\
+          \            \"warnings\": json.dumps(warnings),\n            \"checks\"\
+          : json.dumps(checks)\n        }\n        return result\n\n    stripped = okf_markdown.strip()\n\
+          \n    if stripped.startswith(\"---\"):\n        second_fence = stripped.find(\"\
+          ---\", 3)\n        if second_fence > 3:\n            frontmatter_raw = stripped[3:second_fence].strip()\n\
+          \            checks[\"frontmatter\"] = True\n\n            fm_lines = frontmatter_raw.split(\"\
+          \\n\")\n            fm_keys = []\n            for line in fm_lines:\n    \
+          \            if \":\" in line and not line.startswith(\" \") and not line.startswith(\"\
+          \\t\"):\n                    key = line.split(\":\", 1)[0].strip()\n     \
+          \               fm_keys.append(key)\n            dupes = set()\n         \
+          \   seen = set()\n            for k in fm_keys:\n                if k in\
+          \ seen:\n                    dupes.add(k)\n                seen.add(k)\n \
+          \           if dupes:\n                errors.append(\"Duplicate frontmatter\
+          \ keys: \" + \", \".join(dupes))\n\n            if \"type\" in fm_keys:\n\
+          \                for line in fm_lines:\n                    if line.startswith(\"\
+          type:\"):\n                        val = line.split(\":\", 1)[1].strip().strip('\"\
+          ').strip(\"'\")\n                        if val:\n                       \
+          \     checks[\"type\"] = True\n                        else:\n          \
+          \                  errors.append(\"type field is empty\")\n             \
+          \           break\n            else:\n                errors.append(\"Missing\
+          \ type in frontmatter\")\n\n            if \"title\" in fm_keys:\n      \
+          \          for line in fm_lines:\n                    if line.startswith(\"\
+          title:\"):\n                        val = line.split(\":\", 1)[1].strip().strip('\"\
+          ').strip(\"'\")\n                        if val:\n                       \
+          \     checks[\"title\"] = True\n                        else:\n          \
+          \                  errors.append(\"title field is empty\")\n            \
+          \            break\n            else:\n                errors.append(\"Missing\
+          \ title in frontmatter\")\n\n            has_gen_by = False\n           \
+          \ has_gen_at = False\n            for line in fm_lines:\n               \
+          \ stripped_line = line.strip()\n                if stripped_line.startswith(\"\
+          by:\") and \"okf-converter\" in stripped_line:\n                    has_gen_by\
+          \ = True\n                if stripped_line.startswith(\"at:\"):\n        \
+          \            has_gen_at = True\n            if has_gen_by and has_gen_at:\n\
+          \                checks[\"provenance\"] = True\n            else:\n     \
+          \           if not has_gen_by:\n                    errors.append(\"Missing\
+          \ generated.by\")\n                if not has_gen_at:\n                 \
+          \   errors.append(\"Missing generated.at\")\n\n            full_fm = frontmatter_raw.lower()\n\
+          \            if \"verified:\" in full_fm:\n                warnings.append(\"\
+          verified metadata found\")\n            if \"stale_after\" in full_fm:\n\
+          \                warnings.append(\"stale_after found\")\n\n        else:\n\
+          \            errors.append(\"Frontmatter closing fence not found\")\n   \
+          \ else:\n        errors.append(\"YAML frontmatter not found\")\n\n    body\
+          \ = \"\"\n    if checks[\"frontmatter\"]:\n        second_fence = stripped.find(\"\
+          ---\", 3)\n        body = stripped[second_fence + 3:].strip()\n    if body:\n\
+          \        checks[\"markdown\"] = True\n    else:\n        errors.append(\"\
+          Markdown body is empty\")\n\n    checks[\"relationships\"] = True\n\n   \
+          \ valid = len(errors) == 0\n\n    result = {\n        \"valid\": \"true\"\
+          \ if valid else \"false\",\n        \"errors\": json.dumps(errors),\n   \
+          \     \"warnings\": json.dumps(warnings),\n        \"checks\": json.dumps(checks)\n\
+          \    }\n    return result\n"
+        code_language: python3
+        desc: Final validation pass (attempt 3).
+        outputs:
+          valid:
+            children: null
+            type: string
+          errors:
+            children: null
+            type: string
+          warnings:
+            children: null
+            type: string
+          checks:
+            children: null
+            type: string
+        selected: false
+        title: Code — OKF Validator (3)
+        type: code
+        variables:
+        - value_selector:
+          - node-llm-correction-2
+          - text
+          variable: okf_markdown
+        - value_selector:
+          - node-code-okf-generator
+          - knowledge_json
+          variable: knowledge_json
+      height: 180
+      id: node-code-validator-3
+      position:
+        x: 4230
+        y: 520
+      positionAbsolute:
+        x: 4230
+        y: 520
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: cond-v3-valid
+            value: 'true'
+            varType: string
+            variable_selector:
+            - node-code-validator-3
+            - valid
+          id: 'true'
+          logical_operator: and
+        selected: false
+        title: Validation Check 3 (Final)
+        type: if-else
+      height: 147
+      id: node-ifelse-3
+      position:
+        x: 4550
+        y: 520
+      positionAbsolute:
+        x: 4550
+        y: 520
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        desc: ''
+        isInIteration: false
+        isInLoop: false
+        outputs:
+        - value_selector:
+          - node-llm-correction-2
+          - text
+          value_type: string
+          variable: okf_markdown
+        - value_selector:
+          - node-code-validator-3
+          - valid
+          value_type: string
+          variable: validation_status
+        - value_selector:
+          - node-code-validator-3
+          - errors
+          value_type: string
+          variable: validation_errors
+        - value_selector:
+          - node-code-validator-3
+          - warnings
+          value_type: string
+          variable: validation_warnings
+        - value_selector:
+          - node-code-okf-generator
+          - knowledge_json
+          value_type: string
+          variable: knowledge_json
+        - value_selector:
+          - node-code-okf-generator
+          - concept_summary
+          value_type: string
+          variable: concept_summary
+        - value_selector:
+          - node-code-okf-generator
+          - relationship_summary
+          value_type: string
+          variable: relationship_summary
+        selected: false
+        title: Output — Valid (Pass 3)
+        type: end
+      height: 250
+      id: node-end-success-3
+      position:
+        x: 4880
+        y: 370
+      positionAbsolute:
+        x: 4880
+        y: 370
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        desc: ''
+        isInIteration: false
+        isInLoop: false
+        outputs:
+        - value_selector:
+          - node-llm-correction-2
+          - text
+          value_type: string
+          variable: okf_markdown
+        - value_selector:
+          - node-code-validator-3
+          - errors
+          value_type: string
+          variable: validation_errors
+        - value_selector:
+          - node-code-validator-3
+          - warnings
+          value_type: string
+          variable: validation_warnings
+        - value_selector:
+          - node-code-okf-generator
+          - knowledge_json
+          value_type: string
+          variable: knowledge_json
+        - value_selector:
+          - node-code-okf-generator
+          - concept_summary
+          value_type: string
+          variable: concept_summary
+        - value_selector:
+          - node-code-okf-generator
+          - relationship_summary
+          value_type: string
+          variable: relationship_summary
+        selected: false
+        title: Output — FAILED (Max Corrections Exceeded)
+        type: end
+      height: 250
+      id: node-end-failed
+      position:
+        x: 4880
+        y: 670
+      positionAbsolute:
+        x: 4880
+        y: 670
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    viewport:
+      x: 0
+      y: 50
+      zoom: 0.45
+  rag_pipeline_variables: []
